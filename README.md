@@ -52,48 +52,8 @@ Everything downstream of the RMII pins is FPGA-fabric-only: no NIOS/soft CPU, no
 
 ## System architecture
 
-```
-                 ref_clk (50 MHz, RMII)                         sys_clk (100 MHz, configurable)
-        ┌────────────────────────────────┐        ┌───────────────────────────────────────────────────────────┐
-        │                                │        │                                                           │
-CRS_DV ─┤                                │        │                                                           │
-RXD[1:0]┤   rmii_phy_rx.v                │        │                                                           │
-        │   (RMII dibit deserializer)    │        │                                                           │
-        │        │ byte + sof/eof        │        │                                                           │
-        │        ▼                       │        │                                                           │
-        │   cdc_fifo_async.v  ───────────┼────────►   eth_frame_rx.v                                          │
-        │   (Gray-code async FIFO,       │        │   (Preamble/SFD/MAC/EtherType/FCS, extracts IP payload)   │
-        │    ref_clk → sys_clk bridge)   │        │        │                                                  │
-        └────────────────────────────────┘        │        ▼                                                  │
-                                                  │   ipv4_udp_rx.v                                           │
-                                                  │   (IHL/fragmentation/protocol check, extracts UDP payload)│
-                                                  │        │                                                  │
-                                                  │        ▼                                                  │
-                                                  │   port_router.v                                           │
-                                                  │   (splits by UDP dst port)                                │
-                                                  │     │              │                                      │
-                                                  │  sample port    cmd port                                  │
-                                                  │  (1234)          (5000)                                   │
-                                                  │     │              │                                      │
-                                                  │     ▼              ▼                                      │
-                                                  │ sample_assembler.v  cmd_parser.v                          │
-                                                  │ (8/16-bit sample    ("rate <MSps>",                       │
-                                                  │  reassembly + FIFO)  "width 8|16")                        │
-                                                  │     │                    │                                │
-                                                  │     ▼                    │  rate_hz_o, width_is16_o,      │
-                                                  │ ext_ram_fifo.v ◄─────────┘  cfg_update_o                  │
-                                                  │ (elastic buffer, external  │                              │
-                                                  │  or internal sync RAM)     │                              │
-                                                  │     │                      │                              │
-                                                  │     ▼                      ▼                              │
-                                                  │           universal_dac.v                                 │
-                                                  │  (DDS/NCO phase accumulator, absolute Hz rate,            │
-                                                  │   width adaptation, underrun counting)                    │
-                                                  │                    │                                      │
-                                                  │                    ▼                                      │
-                                                  │        dac_data_o / dac_clk_o / dac_data_valid_           │
-                                                  └───────────────────────────────────────────────────────────┘
-```
+![systemrev](https://github.com/radiolab81/rmiiSDR/blob/main/www/sysreview.svg)
+
 
 Top-level integration of all of the above lives in **`rmii_udp_top.v`**.
 
