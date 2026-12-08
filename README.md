@@ -297,7 +297,7 @@ Build artifacts (Verilator's `obj_dir/`, the compiled `Vrmii_udp_top` binary, `w
 
 Because rmiiSDR's job ends at delivering a clean, elastically-buffered, precisely-timed 16-bit sample stream to a parallel bus (`dac_data_o` / `dac_clk_o` / `dac_data_valid_o`), it is **transport-transparent** to whatever consumes that bus downstream. It is specifically designed to be a drop-in Ethernet/RMII transport layer in front of the FPGA-side **Digital Up-Conversion (DUC) gateware** from the `smiSDR` project: [`radiolab81/smiSDR` → `gateware/`](https://github.com/radiolab81/smisdr/tree/main/gateware). That gateware is itself designed as a *generalized* Verilog core (tested on Cyclone IV/10, MAX 1000, several Lattice and Gowin/Tang Nano/Tang Primer boards) that performs hardware NCO-based DUC on transmit, replacing a purely software-driven mixer with dedicated FPGA hardware — the same architecture direction documented in [Elektor, *"Bridging the Gap Part II: Scaling Low-Cost SDRs via FPGA Gateware"*](https://www.elektormagazine.com/labs/bridging-the-gap-part-ii-scaling-low-cost-sdrs-via-fpga-gatewar).
 
-#### DUC-TX on 49m Shortwave Band (SW) from I/Q @250ksps with In-band signaling (Project COHIRADIA, see https://www.cohiradia.org/en/)
+#### DUC-TX on 49m Shortwave Band (SW) from I/Q @250ksps with In-band signaling (Project COHIRADIA, Conservation of Historical Radiofrequency bands by Digital Archiving)
 ![cohi49m1](https://github.com/radiolab81/smisdr/blob/main/gateware/www/cohi_spec_49m.png)
 
 ```console
